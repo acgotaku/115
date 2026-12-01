@@ -40,10 +40,14 @@ class HomeNew extends Downloader {
   injectMenu () {
     if (document.querySelector('#exportMenu')) return
     const moreButton = document.querySelector('button[title="更多操作"]')
-    if (!moreButton) return
+    // moreButton sits inside a hover-trigger wrapper; mount as a sibling after
+    // that wrapper so mouseenter never bubbles into 115's "更多操作" popover,
+    // and the button stays fixed on the right across unselected/selected states.
+    const moreWrapper = moreButton && moreButton.parentElement
+    if (!moreWrapper) return
 
     const menuHTML = `
-      <div id="exportMenu" class="export">
+      <div id="exportMenu" class="export export-new">
         <a class="export-button">导出下载</a>
         <div id="aria2List" class="export-menu">
           <a class="export-menu-item" id="batchOpen" href="javascript:void(0);">批量打开</a>
@@ -52,11 +56,32 @@ class HomeNew extends Downloader {
         </div>
       </div>`
 
-    moreButton.insertAdjacentHTML('beforebegin', menuHTML)
+    moreWrapper.insertAdjacentHTML('afterend', menuHTML)
+
+    // Mark the toolbar container so CSS can reserve right-side space in 115's
+    // selection overlay without relying on :has() across the page.
+    const toolbarContainer = moreWrapper.parentElement &&
+      moreWrapper.parentElement.parentElement &&
+      moreWrapper.parentElement.parentElement.parentElement
+    if (toolbarContainer) {
+      toolbarContainer.dataset.ext115Toolbar = ''
+    }
 
     const exportMenu = document.querySelector('#exportMenu')
     exportMenu.addEventListener('mouseenter', () => exportMenu.classList.add('open-o'))
     exportMenu.addEventListener('mouseleave', () => exportMenu.classList.remove('open-o'))
+    exportMenu.querySelector('.export-button').addEventListener('click', () => {
+      exportMenu.classList.add('open-o')
+    })
+
+    // Prevent clicks on button or dropdown from deselecting files
+    exportMenu.addEventListener('mousedown', (event) => {
+      event.stopPropagation()
+    })
+
+    document.querySelector('#aria2List').addEventListener('click', () => {
+      exportMenu.classList.remove('open-o')
+    })
 
     document.querySelector('#settingButton').addEventListener('click', () => {
       document.querySelector('#settingMenu').classList.add('open-o')
@@ -70,11 +95,6 @@ class HomeNew extends Downloader {
     document.querySelector('#batchOpen').addEventListener('click', () => {
       this.mode = 'OPEN'
       this.getSelected()
-    })
-
-    // Prevent clicks inside dropdown from deselecting files
-    document.querySelector('#aria2List').addEventListener('mousedown', (event) => {
-      event.stopPropagation()
     })
 
     // Populate RPC buttons if config already loaded
