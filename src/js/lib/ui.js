@@ -3,8 +3,8 @@ import Store from './store'
 
 class UI {
   constructor () {
-    this.version = '1.1.0'
-    this.updateDate = '2026/10/15'
+    this.version = '1.1.1'
+    this.updateDate = '2026/12/01'
     Store.on('updateView', (configData) => {
       this.updateSetting(configData)
       this.updateMenu(configData)
