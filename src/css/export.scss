@@ -48,4 +48,31 @@
       background: $grey-da;
     }
   }
+
+  // New 115 UI: stay in toolbar flex flow instead of legacy absolute positioning.
+  &-new {
+    flex-shrink: 0;
+    position: relative;
+    right: auto;
+    top: auto;
+    z-index: 50;
+
+    .export-menu {
+      min-width: 100%;
+      right: 0;
+      top: 100%;
+      white-space: nowrap;
+      width: max-content;
+
+      &-item {
+        padding: 0 6px;
+      }
+    }
+  }
+}
+
+// Reserve space on the right of 115's selection bar so the stationary export
+// button stays unobstructed in place without overlapping selection actions.
+[data-ext115-toolbar] > .absolute > div {
+  padding-right: 112px !important;
 }
