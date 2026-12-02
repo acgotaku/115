@@ -167,6 +167,11 @@ class BaiduHome {
   async exportFiles (selected) {
     const taskId = Date.now()
     this.currentTaskId = taskId
+    // Capture the destination up front: a menu click can change this.mode /
+    // this.rpcURL while this task is still listing folders or authorizing, and
+    // a click that finds no selection leaves currentTaskId untouched.
+    const mode = this.mode
+    const rpcURL = this.rpcURL
     try {
       const files = await this.collectFiles(selected, taskId)
       if (taskId !== this.currentTaskId) return
@@ -177,10 +182,10 @@ class BaiduHome {
       Core.showToast('正在获取下载地址...', 'inf')
       const fileDownloadInfo = await this.getDownloadInfo(files, taskId)
       if (taskId !== this.currentTaskId || fileDownloadInfo.length === 0) return
-      if (this.mode === 'RPC') {
-        Core.aria2RPCMode(this.rpcURL, fileDownloadInfo)
+      if (mode === 'RPC') {
+        Core.aria2RPCMode(rpcURL, fileDownloadInfo)
       }
-      if (this.mode === 'TXT') {
+      if (mode === 'TXT') {
         Core.aria2TXTMode(fileDownloadInfo)
         document.querySelector('#textMenu').classList.add('open-o')
       }
@@ -274,7 +279,7 @@ class BaiduHome {
         if (meta.dlink && file) {
           fileDownloadInfo.push({
             name: file.name,
-            link: meta.dlink,
+            link: `${meta.dlink}&access_token=${encodeURIComponent(token)}`,
             size: meta.size || file.size,
             cookies
           })
@@ -287,7 +292,9 @@ class BaiduHome {
     return fileDownloadInfo
   }
 
-  // xpan multimedia filemetas: token-authenticated, returns dlink carrying the access_token
+  // xpan multimedia filemetas: token-authenticated, returns a dlink that does NOT
+  // carry the token. The download itself authenticates with the BDUSS cookie that
+  // getDownloadInfo attaches, so the token is only needed to mint the dlink.
   async filemetas (fsids, token) {
     const url = `${location.origin}/rest/2.0/xpan/multimedia?method=filemetas&dlink=1` +
       `&access_token=${encodeURIComponent(token)}` +
