@@ -24,10 +24,17 @@
   }
 
   &-button {
-    background: #00a8ff;
+    appearance: none;
+    // !important: 115's new UI resets `button` backgrounds (same reason as color below)
+    background: #00a8ff !important;
+    border: 0;
     border-radius: 4px;
     color: #fff !important;
+    cursor: pointer;
     display: block;
+    font: inherit;
+    padding: 0;
+    width: 100%;
   }
 
   &-menu {

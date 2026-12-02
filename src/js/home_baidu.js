@@ -77,7 +77,7 @@ class BaiduHome {
     const position = toolbar ? 'export-baidu' : 'export-float'
     const menuHTML = `
       <div id="exportMenu" class="export ${position}">
-        <a class="export-button">导出下载</a>
+        <button type="button" class="export-button">导出下载</button>
         <div id="aria2List" class="export-menu">
           <a class="export-menu-item" id="aria2Text" href="javascript:void(0);">文本导出</a>
           <a class="export-menu-item" id="settingButton" href="javascript:void(0);">设置</a>
@@ -92,6 +92,9 @@ class BaiduHome {
     const exportMenu = document.querySelector('#exportMenu')
     exportMenu.addEventListener('mouseenter', () => exportMenu.classList.add('open-o'))
     exportMenu.addEventListener('mouseleave', () => exportMenu.classList.remove('open-o'))
+    exportMenu.querySelector('.export-button').addEventListener('click', () => {
+      exportMenu.classList.add('open-o')
+    })
     // Prevent clicks on button or dropdown from deselecting files
     exportMenu.addEventListener('mousedown', (event) => {
       event.stopPropagation()

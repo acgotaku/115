@@ -21,7 +21,7 @@ class UI {
   addMenu (element, position) {
     const menu = `
       <div id="exportMenu" class="export">
-        <a class="export-button">导出下载</a>
+        <button type="button" class="export-button">导出下载</button>
         <div id="aria2List" class="export-menu">
           <a class="export-menu-item" id="batchOpen" href="javascript:void(0);">批量打开</a>
           <a class="export-menu-item" id="aria2Text" href="javascript:void(0);">文本导出</a>
@@ -39,6 +39,9 @@ class UI {
     })
     exportMenu.addEventListener('mouseleave', () => {
       exportMenu.classList.remove('open-o')
+    })
+    exportMenu.querySelector('.export-button').addEventListener('click', () => {
+      exportMenu.classList.add('open-o')
     })
     const settingButton = this.context.querySelector('#settingButton')
     const settingMenu = document.querySelector('#settingMenu')
