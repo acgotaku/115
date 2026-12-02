@@ -154,7 +154,7 @@ const showNotification = (id, opt) => {
     const opt = {
       type: 'basic',
       title: '更新',
-      message: '115助手更新到' + manifest.version + '版本啦～\n此次更新修正按钮位置~',
+      message: '115助手更新到' + manifest.version + '版本啦～',
       iconUrl: 'img/icon.jpg'
     }
     const id = new Date().getTime().toString()
