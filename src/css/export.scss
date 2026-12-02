@@ -76,3 +76,42 @@
 [data-ext115-toolbar] > .absolute > div {
   padding-right: 112px !important;
 }
+
+// Baidu toolbar: sit inline before Baidu's own toolbar buttons.
+.export-baidu {
+  display: inline-block;
+  flex-shrink: 0;
+  margin-right: 8px;
+  position: relative;
+  right: auto;
+  top: auto;
+  vertical-align: middle;
+  z-index: 50;
+
+  .export-menu {
+    top: 100%;
+  }
+}
+
+// Fallback when no known toolbar is found: float at the bottom right, opening upward.
+.export-float {
+  bottom: 24px;
+  position: fixed;
+  right: 24px;
+  top: auto;
+  z-index: 2000;
+
+  &.open-o .export-button {
+    border-radius: 0 0 4px 4px;
+  }
+
+  .export-menu {
+    border-radius: 3px 3px 0 0;
+    bottom: 100%;
+  }
+}
+
+// Baidu's layout stacks above the default modal z-index.
+.ext115-baidu .modal {
+  z-index: 3000;
+}

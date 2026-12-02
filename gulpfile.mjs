@@ -23,6 +23,32 @@ import zip from 'gulp-zip'
 
 const sass = gulpSass(dartSass)
 
+// Build-time config, kept out of the repo: a local .env for development,
+// repository secrets exported as env vars in CI.
+if (existsSync('.env')) {
+  process.loadEnvFile('.env')
+}
+
+// Values inlined into the bundles as `process.env.<NAME>`.
+const buildEnv = {
+  BAIDU_APP_KEY: process.env.BAIDU_APP_KEY || ''
+}
+
+function envReplace (env) {
+  const pattern = new RegExp(`process\\.env\\.(${Object.keys(env).join('|')})\\b`, 'g')
+  return {
+    name: 'env-replace',
+    transform (code) {
+      if (!pattern.test(code)) return null
+      pattern.lastIndex = 0
+      return {
+        code: code.replace(pattern, (_, name) => JSON.stringify(env[name])),
+        map: { mappings: '' }
+      }
+    }
+  }
+}
+
 const paths = {
   scripts: {
     src: 'src/js/**/*.js',
@@ -70,6 +96,7 @@ function scripts () {
     .pipe(rollupEach({
       isCache: true,
       plugins: [
+        envReplace(buildEnv),
         rollupCommon(),
         rollupResolve({
           browser: true

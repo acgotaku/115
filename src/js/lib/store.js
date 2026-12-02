@@ -20,9 +20,22 @@ class Store extends EventEmitter {
       headers: ''
     }
     this.configData = {}
+    // Keys stored per site so e.g. Baidu's User-Agent doesn't clobber 115's
+    this.siteKeys = ['userAgent', 'browserUserAgent', 'referer', 'headers']
+    this.sitePrefix = ''
     this.on('initConfigData', this.init.bind(this))
     this.on('setConfigData', this.set.bind(this))
     this.on('clearConfigData', this.clear.bind(this))
+  }
+
+  // Call before 'initConfigData' to use site-specific defaults and storage keys
+  setSite (prefix, defaults) {
+    this.sitePrefix = prefix
+    Object.assign(this.defaultConfigData, defaults)
+  }
+
+  storageKey (key) {
+    return this.siteKeys.includes(key) ? this.sitePrefix + key : key
   }
 
   init () {
@@ -35,6 +48,12 @@ class Store extends EventEmitter {
     })
     chrome.storage.local.get(null, (items) => {
       this.configData = Object.assign({}, this.defaultConfigData, items)
+      if (this.sitePrefix) {
+        this.siteKeys.forEach((key) => {
+          const storageKey = this.storageKey(key)
+          this.configData[key] = storageKey in items ? items[storageKey] : this.defaultConfigData[key]
+        })
+      }
       this.trigger('updateView', this.configData)
     })
   }
@@ -55,12 +74,13 @@ class Store extends EventEmitter {
 
   save (configData) {
     for (const key in configData) {
-      chrome.storage.local.set({ [key]: configData[key] }, () => {
-        console.log('chrome local set: %s, %s', key, configData[key])
+      const storageKey = this.storageKey(key)
+      chrome.storage.local.set({ [storageKey]: configData[key] }, () => {
+        console.log('chrome local set: %s, %s', storageKey, configData[key])
       })
       if (configData.configSync === true) {
-        chrome.storage.sync.set({ [key]: configData[key] }, () => {
-          console.log('chrome sync set: %s, %s', key, configData[key])
+        chrome.storage.sync.set({ [storageKey]: configData[key] }, () => {
+          console.log('chrome sync set: %s, %s', storageKey, configData[key])
         })
       }
     }

@@ -154,7 +154,8 @@ class UI {
     textMenu.querySelector('#copyDownloadLinkTxt').dataset.link = ''
   }
 
-  addSettingUI () {
+  // hiddenRows: setting keys whose rows don't apply to the current site, e.g. ['vip']
+  addSettingUI (hiddenRows = []) {
     const setting = `
       <div id="settingMenu" class="modal setting-menu">
         <div class="modal-inner">
@@ -183,7 +184,7 @@ class UI {
                 <input type="checkbox" class="setting-menu-checkbox configSync-s">
               </div>
             </div><!-- /.setting-menu-row -->
-            <div class="setting-menu-row">
+            <div class="setting-menu-row sha1Check-row-s">
               <div class="setting-menu-name">
                 <label class="setting-menu-label">SHA1校验</label>
               </div>
@@ -191,7 +192,7 @@ class UI {
                 <input type="checkbox" class="setting-menu-checkbox sha1Check-s">
               </div>
             </div><!-- /.setting-menu-row -->
-            <div class="setting-menu-row">
+            <div class="setting-menu-row vip-row-s">
               <div class="setting-menu-name">
                 <label class="setting-menu-label">115会员</label>
               </div>
@@ -273,6 +274,9 @@ class UI {
       </div>`
     document.body.insertAdjacentHTML('beforeend', setting)
     const settingMenu = document.querySelector('#settingMenu')
+    hiddenRows.forEach((key) => {
+      settingMenu.querySelector(`.${key}-row-s`).style.display = 'none'
+    })
     const close = settingMenu.querySelector('.modal-close')
     close.addEventListener('click', () => {
       settingMenu.classList.remove('open-o')

@@ -45,8 +45,76 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
     case 'getCookies':
       getCookies(request.data).then(value => sendResponse(value))
       return true
+    case 'baiduAuth':
+      baiduAuth(request.data).then(value => sendResponse(value))
+      return true
   }
 })
+
+// Baidu OAuth 2.0 implicit grant, like the reference userscript: redirect_uri=oob
+// lands on Baidu's own login_success page with the token in the URL fragment.
+// fetch() can't read a fragment, so the auth page is opened in a popup window and
+// location.hash is read from the real page once it reaches login_success.
+const BAIDU_SUCCESS_URL = 'openapi.baidu.com/oauth/2.0/login_success'
+
+const baiduAuth = ({ appKey }) => {
+  const authUrl = 'https://openapi.baidu.com/oauth/2.0/authorize' +
+    `?client_id=${encodeURIComponent(appKey)}` +
+    '&response_type=token' +
+    '&redirect_uri=oob' +
+    '&scope=basic,netdisk' +
+    '&display=popup' +
+    '&confirm_login=0'
+
+  return new Promise((resolve) => {
+    let settled = false
+    let windowId = null
+
+    const finish = (token) => {
+      if (settled) return
+      settled = true
+      chrome.tabs.onUpdated.removeListener(onUpdated)
+      chrome.windows.onRemoved.removeListener(onRemoved)
+      if (windowId !== null) {
+        chrome.windows.remove(windowId, () => chrome.runtime.lastError)
+      }
+      resolve(token)
+    }
+
+    const onUpdated = (tabId, changeInfo, tab) => {
+      if (settled || tab.windowId !== windowId || !tab.url) return
+      if (tab.url.indexOf(BAIDU_SUCCESS_URL) === -1) return
+      // The oob success page carries the token in its fragment; read it from the page.
+      chrome.scripting.executeScript({
+        target: { tabId },
+        func: () => location.hash
+      }).then((results) => {
+        const hash = (results && results[0] && results[0].result) || ''
+        const params = new URLSearchParams(hash.replace(/^#/, ''))
+        const accessToken = params.get('access_token')
+        if (accessToken) {
+          finish({
+            access_token: accessToken,
+            expires_in: parseInt(params.get('expires_in')) || 2592000
+          })
+        }
+      }).catch((err) => console.log(err))
+    }
+
+    const onRemoved = (closedWindowId) => {
+      if (closedWindowId === windowId) finish(false)
+    }
+
+    chrome.tabs.onUpdated.addListener(onUpdated)
+    chrome.windows.onRemoved.addListener(onRemoved)
+    chrome.windows.create({ url: authUrl, type: 'popup', width: 500, height: 640 }, (win) => {
+      windowId = win.id
+    })
+
+    // Give up if the user never finishes authorizing
+    setTimeout(() => finish(false), 180000)
+  })
+}
 
 // Promise style `chrome.cookies.get()`
 const getCookie = (detail) => {

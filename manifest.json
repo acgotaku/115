@@ -5,13 +5,13 @@
   "content_scripts": [
     {
       "js": ["js/start.js"],
-      "matches": ["*://*.115.com/*"],
+      "matches": ["*://*.115.com/*", "*://pan.baidu.com/disk/*", "*://yun.baidu.com/disk/*"],
       "run_at": "document_end"
     },
     {
       "css": ["css/style.css"],
       "all_frames": true,
-      "matches": ["*://*.115.com/*"]
+      "matches": ["*://*.115.com/*", "*://pan.baidu.com/disk/*", "*://yun.baidu.com/disk/*"]
     }
   ],
   "default_locale": "en",
@@ -24,10 +24,13 @@
   "web_accessible_resources": [{
     "resources": ["js/115.js", "js/115_new.js"],
     "matches": ["*://*.115.com/*"]
+  }, {
+    "resources": ["js/baidu.js"],
+    "matches": ["*://pan.baidu.com/*", "*://yun.baidu.com/*"]
   }],
   "manifest_version": 3,
   "permissions": ["cookies", "storage", "notifications", "scripting"],
-  "host_permissions": ["*://*.115.com/*"],
+  "host_permissions": ["*://*.115.com/*", "*://*.baidu.com/*"],
   "name": "__MSG_appName__",
   "version": "1.1.1"
 }
