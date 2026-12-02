@@ -11,3 +11,7 @@ dist/
 *.njsproj
 *.sln
 *.sw?
+
+*.log
+
+.env

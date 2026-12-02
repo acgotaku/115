@@ -5,6 +5,7 @@ extends:
   - standard
 globals:
   chrome: true
+  process: readonly
 parserOptions:
   ecmaVersion: latest
   sourceType: module

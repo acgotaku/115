@@ -192,7 +192,7 @@ class Core {
       if (dir) {
         rpcOption.dir = dir
       }
-      if (sha1Check) {
+      if (sha1Check && file.sha1) {
         rpcOption.checksum = `sha-1=${file.sha1}`
       }
       if (options) {
@@ -221,7 +221,7 @@ class Core {
       let aria2CmdLine = `aria2c -c -s10 -k1M -x16 --enable-rpc=false -o ${JSON.stringify(file.name)} ${this.getHeader('aria2Cmd')} ${JSON.stringify(file.link)}`
       let aria2Line = [file.link, this.getHeader('aria2c'), ` out=${file.name}`].join('\n')
       const sha1Check = this.getConfigData('sha1Check')
-      if (sha1Check) {
+      if (sha1Check && file.sha1) {
         aria2CmdLine += ` --checksum=sha-1=${file.sha1}`
         aria2Line += `\n checksum=sha-1=${file.sha1}`
       }

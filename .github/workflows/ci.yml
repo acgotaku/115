@@ -39,3 +39,5 @@ jobs:
 
       - name: Build 115
         run: pnpm build
+        env:
+          BAIDU_APP_KEY: ${{ secrets.BAIDU_APP_KEY }}

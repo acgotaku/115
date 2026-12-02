@@ -1,25 +1,27 @@
-const iframe = document.querySelector('iframe[rel="wangpan"]')
-function add115JS () {
-  if (iframe.contentDocument.querySelector('#js_top_panel_box')) {
-    const script = document.createElement('script')
-    script.src = chrome.runtime.getURL('js/115.js')
-    document.body.appendChild(script)
-    chrome.runtime.sendMessage({
-      method: 'addScript',
-      data: 'js/home.js'
-    })
-    iframe.removeEventListener('load', add115JS)
-  }
-}
-
-if (iframe) {
-  iframe.addEventListener('load', add115JS)
-} else if (location.pathname.startsWith('/storage/')) {
+function injectScripts (pageScript, contentScript) {
   const script = document.createElement('script')
-  script.src = chrome.runtime.getURL('js/115_new.js')
+  script.src = chrome.runtime.getURL(pageScript)
   document.body.appendChild(script)
   chrome.runtime.sendMessage({
     method: 'addScript',
-    data: 'js/home_new.js'
+    data: contentScript
   })
+}
+
+if (/(^|\.)(pan|yun)\.baidu\.com$/.test(location.hostname)) {
+  injectScripts('js/baidu.js', 'js/home_baidu.js')
+} else {
+  const iframe = document.querySelector('iframe[rel="wangpan"]')
+  const add115JS = () => {
+    if (iframe.contentDocument.querySelector('#js_top_panel_box')) {
+      injectScripts('js/115.js', 'js/home.js')
+      iframe.removeEventListener('load', add115JS)
+    }
+  }
+
+  if (iframe) {
+    iframe.addEventListener('load', add115JS)
+  } else if (location.pathname.startsWith('/storage/')) {
+    injectScripts('js/115_new.js', 'js/home_new.js')
+  }
 }
