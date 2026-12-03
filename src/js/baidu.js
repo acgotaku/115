@@ -1,7 +1,7 @@
 // Runs in MAIN world (injected via <script> tag) on pan.baidu.com.
 // Reads the selected file list from the page's own state and handles toast notifications.
 
-import showToast from './lib/toast'
+import listenPage from './lib/pageBridge'
 
 function getRawSelected () {
   // New UI (/disk/main): Vue 2 instance on the core pan container
@@ -27,15 +27,4 @@ function getSelectedFiles () {
   }))
 }
 
-window.addEventListener('message', (event) => {
-  if (event.origin !== location.origin) return
-  if (!event.data || !event.data.type) return
-  switch (event.data.type) {
-    case 'getSelected':
-      window.postMessage({ type: 'selected', data: getSelectedFiles() }, location.origin)
-      break
-    case 'showToast':
-      showToast(event.data.data?.message, event.data.data?.type)
-      break
-  }
-})
+listenPage(getSelectedFiles)

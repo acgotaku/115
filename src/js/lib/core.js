@@ -3,6 +3,8 @@ import Store from './store'
 class Core {
   constructor () {
     this.cookies = {}
+    // Per-file Referer override, for links whose signature covers the Referer
+    this.referer = ''
   }
 
   httpSend ({ url, options }, resolve, reject) {
@@ -66,8 +68,11 @@ class Core {
       }
     }
     headerOption.push(`User-Agent: ${userAgent}`)
-    headerOption.push(`Referer: ${this.getConfigData('referer')}`)
-    headerOption.push(`Cookie: ${this.formatCookies()}`)
+    headerOption.push(`Referer: ${this.referer || this.getConfigData('referer')}`)
+    const cookies = this.formatCookies()
+    if (cookies) {
+      headerOption.push(`Cookie: ${cookies}`)
+    }
     const headers = this.getConfigData('headers')
     if (headers) {
       headers.split('\n').forEach((item) => {
@@ -175,6 +180,7 @@ class Core {
 
     fileDownloadInfo.forEach((file) => {
       this.cookies = file.cookies
+      this.referer = file.referer || ''
       const rpcData = {
         jsonrpc: '2.0',
         method: 'aria2.addUri',
@@ -218,6 +224,7 @@ class Core {
     const prefixTxt = 'data:text/plain;charset=utf-8,'
     fileDownloadInfo.forEach((file) => {
       this.cookies = file.cookies
+      this.referer = file.referer || ''
       let aria2CmdLine = `aria2c -c -s10 -k1M -x16 --enable-rpc=false -o ${JSON.stringify(file.name)} ${this.getHeader('aria2Cmd')} ${JSON.stringify(file.link)}`
       let aria2Line = [file.link, this.getHeader('aria2c'), ` out=${file.name}`].join('\n')
       const sha1Check = this.getConfigData('sha1Check')
