@@ -1,6 +1,5 @@
 import Core from './lib/core'
-import UI from './lib/ui'
-import Store from './lib/store'
+import SiteHome from './lib/siteHome'
 
 // 百度网盘 AppKey，构建时由 BAIDU_APP_KEY 环境变量注入，见 .env.example。
 // 获取方式：在百度网盘开放平台 https://pan.baidu.com/union/ 完成开发者认证后创建
@@ -38,164 +37,20 @@ const toolbarSelectors = [
   '.tcuLAu'
 ]
 
-class BaiduHome {
+class BaiduHome extends SiteHome {
   constructor () {
-    this.mode = 'RPC'
-    this.rpcURL = 'http://localhost:6800/jsonrpc'
-    this.currentTaskId = 0
-  }
-
-  initialize () {
-    Store.setSite('baidu_', {
-      userAgent: 'pan.baidu.com',
-      browserUserAgent: false,
-      referer: 'https://pan.baidu.com/'
+    super({
+      sitePrefix: 'baidu_',
+      siteDefaults: {
+        userAgent: 'pan.baidu.com',
+        browserUserAgent: false,
+        referer: 'https://pan.baidu.com/'
+      },
+      rootClass: 'ext115-baidu',
+      hiddenSettingRows: ['sha1Check', 'vip'],
+      toolbarSelectors,
+      toolbarClass: 'export-baidu'
     })
-    document.documentElement.classList.add('ext115-baidu')
-    UI.addSettingUI(['sha1Check', 'vip'])
-    UI.addTextExport()
-    Store.on('updateView', (configData) => {
-      this.updateRPCMenu(configData)
-    })
-    Store.trigger('initConfigData')
-    this.injectMenu()
-    return this
-  }
-
-  findToolbar () {
-    for (const selector of toolbarSelectors) {
-      const toolbar = document.querySelector(selector)
-      if (toolbar) return toolbar
-    }
-    return null
-  }
-
-  injectMenu () {
-    if (document.querySelector('#exportMenu')) return
-    const toolbar = this.findToolbar()
-    // Fall back to a floating button when Baidu's toolbar markup changes
-    const position = toolbar ? 'export-baidu' : 'export-float'
-    const menuHTML = `
-      <div id="exportMenu" class="export ${position}">
-        <button type="button" class="export-button">导出下载</button>
-        <div id="aria2List" class="export-menu">
-          <a class="export-menu-item" id="aria2Text" href="javascript:void(0);">文本导出</a>
-          <a class="export-menu-item" id="settingButton" href="javascript:void(0);">设置</a>
-        </div>
-      </div>`
-    if (toolbar) {
-      toolbar.insertAdjacentHTML('afterbegin', menuHTML)
-    } else {
-      document.body.insertAdjacentHTML('beforeend', menuHTML)
-    }
-
-    const exportMenu = document.querySelector('#exportMenu')
-    exportMenu.addEventListener('mouseenter', () => exportMenu.classList.add('open-o'))
-    exportMenu.addEventListener('mouseleave', () => exportMenu.classList.remove('open-o'))
-    exportMenu.querySelector('.export-button').addEventListener('click', () => {
-      exportMenu.classList.add('open-o')
-    })
-    // Prevent clicks on button or dropdown from deselecting files
-    exportMenu.addEventListener('mousedown', (event) => {
-      event.stopPropagation()
-    })
-
-    document.querySelector('#aria2List').addEventListener('click', () => {
-      exportMenu.classList.remove('open-o')
-    })
-    document.querySelector('#settingButton').addEventListener('click', () => {
-      document.querySelector('#settingMenu').classList.add('open-o')
-    })
-    document.querySelector('#aria2Text').addEventListener('click', () => {
-      this.mode = 'TXT'
-      this.getSelected()
-    })
-
-    const configData = Store.getConfigData()
-    if (configData && configData.rpcList) {
-      this.updateRPCMenu(configData)
-    }
-  }
-
-  updateRPCMenu (configData) {
-    const aria2List = document.querySelector('#aria2List')
-    if (!aria2List) return
-
-    aria2List.querySelectorAll('.rpc-button').forEach(btn => btn.remove())
-
-    let html = ''
-    configData.rpcList.forEach((rpc) => {
-      html += `<a class="export-menu-item rpc-button" href="javascript:void(0);" data-url="${rpc.url}">${rpc.name}</a>`
-    })
-    aria2List.insertAdjacentHTML('afterbegin', html)
-
-    aria2List.querySelectorAll('.rpc-button').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.rpcURL = btn.dataset.url
-        this.mode = 'RPC'
-        this.getSelected()
-      })
-    })
-  }
-
-  startListen () {
-    window.addEventListener('message', (event) => {
-      if (event.origin !== location.origin) return
-      if (!event.data || event.data.type !== 'selected') return
-      const selected = event.data.data
-      if (!Array.isArray(selected) || selected.length === 0) {
-        Core.showToast('请选择一下你要保存的文件哦', 'war')
-        return
-      }
-      this.exportFiles(selected)
-    })
-
-    // Baidu is a SPA: re-mount the menu when the toolbar is re-rendered
-    const observer = new MutationObserver(() => {
-      const menu = document.querySelector('#exportMenu')
-      if (!menu) {
-        this.injectMenu()
-      } else if (menu.classList.contains('export-float') && this.findToolbar()) {
-        menu.remove()
-        this.injectMenu()
-      }
-    })
-    observer.observe(document.body, { childList: true, subtree: true })
-  }
-
-  getSelected () {
-    window.postMessage({ type: 'getSelected' }, location.origin)
-  }
-
-  async exportFiles (selected) {
-    const taskId = Date.now()
-    this.currentTaskId = taskId
-    // Capture the destination up front: a menu click can change this.mode /
-    // this.rpcURL while this task is still listing folders or authorizing, and
-    // a click that finds no selection leaves currentTaskId untouched.
-    const mode = this.mode
-    const rpcURL = this.rpcURL
-    try {
-      const files = await this.collectFiles(selected, taskId)
-      if (taskId !== this.currentTaskId) return
-      if (files.length === 0) {
-        Core.showToast('一个文件都没有哦...', 'war')
-        return
-      }
-      Core.showToast('正在获取下载地址...', 'inf')
-      const fileDownloadInfo = await this.getDownloadInfo(files, taskId)
-      if (taskId !== this.currentTaskId || fileDownloadInfo.length === 0) return
-      if (mode === 'RPC') {
-        Core.aria2RPCMode(rpcURL, fileDownloadInfo)
-      }
-      if (mode === 'TXT') {
-        Core.aria2TXTMode(fileDownloadInfo)
-        document.querySelector('#textMenu').classList.add('open-o')
-      }
-    } catch (err) {
-      console.error(err)
-      Core.showToast(err.message || '无法获取下载地址!', 'err')
-    }
   }
 
   // Expand selected folders into files. `name` keeps the path relative to
@@ -362,10 +217,6 @@ class BaiduHome {
       throw new Error(errnoMessages[data.errno] || `百度网盘接口错误: errno ${data.errno}`)
     }
     return data
-  }
-
-  sleep (ms) {
-    return new Promise(resolve => setTimeout(resolve, ms))
   }
 }
 

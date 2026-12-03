@@ -240,7 +240,7 @@ class UI {
                 <label class="setting-menu-label for-checkbox">使用浏览器 UA</label>
               </div>
             </div><!-- /.setting-menu-row -->
-            <div class="setting-menu-row">
+            <div class="setting-menu-row referer-row-s">
               <div class="setting-menu-name">
                 <label class="setting-menu-label">Referer</label>
               </div>

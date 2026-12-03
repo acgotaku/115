@@ -54,6 +54,18 @@
     &-item:hover {
       background: $grey-da;
     }
+
+    // Top-layer dropdown (see SiteHome.setMenuOpen): drop the UA popover box,
+    // JS sets top / left / min-width from the button.
+    &[popover] {
+      border: 0;
+      inset: auto;
+      margin: 0;
+      overflow: visible;
+      padding: 0;
+      position: fixed;
+      width: auto;
+    }
   }
 
   // New 115 UI: stay in toolbar flex flow instead of legacy absolute positioning.
@@ -84,8 +96,9 @@
   padding-right: 112px !important;
 }
 
-// Baidu toolbar: sit inline before Baidu's own toolbar buttons.
-.export-baidu {
+// Baidu / Aliyun toolbar: sit inline before the site's own toolbar buttons.
+.export-baidu,
+.export-alipan {
   display: inline-block;
   flex-shrink: 0;
   margin-right: 8px;
@@ -118,7 +131,20 @@
   }
 }
 
-// Baidu's layout stacks above the default modal z-index.
-.ext115-baidu .modal {
+// Aliyun's list header is a fixed 28px row; a taller button gets its top clipped.
+.export-alipan {
+  line-height: 28px;
+}
+
+// Baidu's and Aliyun's layouts stack above the default modal z-index.
+.ext115-baidu .modal,
+.ext115-alipan .modal {
   z-index: 3000;
+}
+
+// Aliyun loads antd, whose body font (14px / 1.5715) and `font-size: inherit`
+// on form controls enlarge the dialogs; pin them to a compact 12px.
+.ext115-alipan .modal {
+  font-size: 12px;
+  line-height: normal;
 }

@@ -10,6 +10,8 @@ function injectScripts (pageScript, contentScript) {
 
 if (/(^|\.)(pan|yun)\.baidu\.com$/.test(location.hostname)) {
   injectScripts('js/baidu.js', 'js/home_baidu.js')
+} else if (/(^|\.)(alipan|aliyundrive)\.com$/.test(location.hostname)) {
+  injectScripts('js/alipan.js', 'js/home_alipan.js')
 } else {
   const iframe = document.querySelector('iframe[rel="wangpan"]')
   const add115JS = () => {
