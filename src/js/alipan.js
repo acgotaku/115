@@ -59,8 +59,18 @@ function getSelectedFiles () {
   const state = findListState()
   if (!state) return []
   const selectedKeys = new Set(state.selectedKeys)
+  // Only the default key has a snake_case twin; an explicit recordKey is used as-is.
+  const keyOf = (item) => {
+    const key = item[state.recordKey]
+    if (key === undefined && state.recordKey === 'fileId') return item.file_id
+    return key
+  }
   return state.list
-    .filter(item => item && selectedKeys.has(String(item[state.recordKey])))
+    .filter((item) => {
+      if (!item) return false
+      const key = keyOf(item)
+      return key !== undefined && selectedKeys.has(String(key))
+    })
     .map((item) => ({
       isdir: item.type === 'folder',
       fileId: item.fileId || item.file_id,
