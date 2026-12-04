@@ -1,7 +1,7 @@
 // Runs in MAIN world (injected via <script> tag) on the www.alipan.com / www.aliyundrive.com drive page.
 // Reads the selected file list from the React state behind the file list.
 
-import listenPage from './lib/pageBridge'
+import listenPage from '../lib/pageBridge'
 
 // File list containers; CSS-module class names carry a hash suffix, e.g. node-list-table-view--rX4DA
 const listSelectors = [

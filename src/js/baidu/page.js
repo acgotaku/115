@@ -1,7 +1,7 @@
 // Runs in MAIN world (injected via <script> tag) on pan.baidu.com.
 // Reads the selected file list from the page's own state and handles toast notifications.
 
-import listenPage from './lib/pageBridge'
+import listenPage from '../lib/pageBridge'
 
 function getRawSelected () {
   // New UI (/disk/main): Vue 2 instance on the core pan container

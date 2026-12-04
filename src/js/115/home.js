@@ -1,7 +1,7 @@
-import Core from './lib/core'
-import UI from './lib/ui'
-import Downloader from './lib/downloader'
-import Secret from './lib/secret'
+import Core from '../lib/core'
+import UI from '../lib/ui'
+import Downloader from '../lib/downloader'
+import Secret from '../lib/secret'
 
 class Home extends Downloader {
   constructor () {

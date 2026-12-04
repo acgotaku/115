@@ -9,14 +9,14 @@ function injectScripts (pageScript, contentScript) {
 }
 
 if (/(^|\.)(pan|yun)\.baidu\.com$/.test(location.hostname)) {
-  injectScripts('js/baidu.js', 'js/home_baidu.js')
+  injectScripts('js/baidu/page.js', 'js/baidu/home.js')
 } else if (/(^|\.)(alipan|aliyundrive)\.com$/.test(location.hostname)) {
-  injectScripts('js/alipan.js', 'js/home_alipan.js')
+  injectScripts('js/ali/page.js', 'js/ali/home.js')
 } else {
   const iframe = document.querySelector('iframe[rel="wangpan"]')
   const add115JS = () => {
     if (iframe.contentDocument.querySelector('#js_top_panel_box')) {
-      injectScripts('js/115.js', 'js/home.js')
+      injectScripts('js/115/page.js', 'js/115/home.js')
       iframe.removeEventListener('load', add115JS)
     }
   }
@@ -24,6 +24,6 @@ if (/(^|\.)(pan|yun)\.baidu\.com$/.test(location.hostname)) {
   if (iframe) {
     iframe.addEventListener('load', add115JS)
   } else if (location.pathname.startsWith('/storage/')) {
-    injectScripts('js/115_new.js', 'js/home_new.js')
+    injectScripts('js/115/pageNew.js', 'js/115/homeNew.js')
   }
 }

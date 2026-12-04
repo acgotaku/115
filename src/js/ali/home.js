@@ -1,5 +1,5 @@
-import Core from './lib/core'
-import SiteHome from './lib/siteHome'
+import Core from '../lib/core'
+import SiteHome from '../lib/siteHome'
 
 // The web app's PDS endpoint (window.Global.pds_endpoint); alipan.com still uses it.
 const API_ENDPOINT = 'https://api.aliyundrive.com'

@@ -52,7 +52,9 @@ function envReplace (env) {
 const paths = {
   scripts: {
     src: 'src/js/**/*.js',
-    entry: 'src/js/*.js',
+    // Entries: `start.js` at the root plus each site folder's scripts; `lib/`
+    // is shared code, bundled into the entries that import it.
+    entry: ['src/js/*.js', 'src/js/*/*.js', '!src/js/lib/*.js'],
     dest: 'dist/js/'
   },
   styles: {

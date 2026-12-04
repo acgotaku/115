@@ -2,7 +2,7 @@
 // Intercepts fetch to cache file listing data, handles toast notifications,
 // and responds to postMessage queries for selected/hovered files.
 
-import showToast from './lib/toast'
+import showToast from '../lib/toast'
 
 window.__115_filesCache = new Map()
 window.__115_hoveredIndex = -1

@@ -1,5 +1,5 @@
-import Core from './lib/core'
-import SiteHome from './lib/siteHome'
+import Core from '../lib/core'
+import SiteHome from '../lib/siteHome'
 
 // 百度网盘 AppKey，构建时由 BAIDU_APP_KEY 环境变量注入，见 .env.example。
 // 获取方式：在百度网盘开放平台 https://pan.baidu.com/union/ 完成开发者认证后创建

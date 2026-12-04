@@ -22,13 +22,13 @@
     "128": "img/logo128.png"
   },
   "web_accessible_resources": [{
-    "resources": ["js/115.js", "js/115_new.js"],
+    "resources": ["js/115/page.js", "js/115/pageNew.js"],
     "matches": ["*://*.115.com/*"]
   }, {
-    "resources": ["js/baidu.js"],
+    "resources": ["js/baidu/page.js"],
     "matches": ["*://pan.baidu.com/*", "*://yun.baidu.com/*"]
   }, {
-    "resources": ["js/alipan.js"],
+    "resources": ["js/ali/page.js"],
     "matches": ["*://www.alipan.com/*", "*://www.aliyundrive.com/*"]
   }],
   "manifest_version": 3,
