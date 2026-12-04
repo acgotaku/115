@@ -4,6 +4,17 @@
   },
   "content_scripts": [
     {
+      "js": ["js/115/pageNew.js"],
+      "matches": ["*://*.115.com/storage/*"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "js": ["js/115/homeNew.js"],
+      "matches": ["*://*.115.com/storage/*"],
+      "run_at": "document_idle"
+    },
+    {
       "js": ["js/start.js"],
       "matches": ["*://*.115.com/*", "*://pan.baidu.com/disk/*", "*://yun.baidu.com/disk/*", "*://www.alipan.com/drive*", "*://www.aliyundrive.com/drive*"],
       "run_at": "document_end"
@@ -22,7 +33,7 @@
     "128": "img/logo128.png"
   },
   "web_accessible_resources": [{
-    "resources": ["js/115/page.js", "js/115/pageNew.js"],
+    "resources": ["js/115/page.js"],
     "matches": ["*://*.115.com/*"]
   }, {
     "resources": ["js/baidu/page.js"],
