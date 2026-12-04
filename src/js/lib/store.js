@@ -86,10 +86,15 @@ class Store extends EventEmitter {
     }
   }
 
+  // Only the keys this site owns: a blanket `storage.clear()` would also drop
+  // the Baidu OAuth token, the service worker's `version` and the other
+  // sites' prefixed settings.
   clear () {
-    chrome.storage.sync.clear()
-    chrome.storage.local.clear()
-    this.configData = this.defaultConfigData
+    const keys = Object.keys(this.defaultConfigData).map((key) => this.storageKey(key))
+    chrome.storage.sync.remove(keys)
+    chrome.storage.local.remove(keys)
+    // Copy, so a later edit of configData can't mutate the defaults
+    this.configData = Object.assign({}, this.defaultConfigData)
     this.trigger('updateView', this.configData)
   }
 }

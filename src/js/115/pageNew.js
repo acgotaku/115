@@ -1,11 +1,17 @@
-// Runs in MAIN world (injected via <script> tag).
-// Intercepts fetch to cache file listing data, handles toast notifications,
+// Declared in the manifest as a MAIN-world content script at document_start,
+// so the fetch hook below is installed before the page's own bundle issues its
+// first listing request. Caches file listing data, handles toast notifications,
 // and responds to postMessage queries for selected/hovered files.
 
 import showToast from '../lib/toast'
 
-window.__115_filesCache = new Map()
-window.__115_hoveredIndex = -1
+// The legacy UI carries sha1/pick_code on every row and reads a selection
+// straight off the DOM; the new UI only exposes `data-file-id`, so listing
+// responses are kept here and each row looks its own entry up. Keyed by file
+// id rather than by row position, so paging, sorting, searching and switching
+// views can't make a row point at the wrong file.
+const filesCache = new Map()
+let hoveredFileId = ''
 
 const _origFetch = window.fetch
 window.fetch = async function (...args) {
@@ -18,8 +24,9 @@ window.fetch = async function (...args) {
       const clone = response.clone()
       clone.json().then(data => {
         if (data && Array.isArray(data.data)) {
-          const cid = new URL(url, location.href).searchParams.get('cid') || '0'
-          window.__115_filesCache.set(cid, data.data)
+          // A file is keyed by `fid`, a folder by its own `cid` -- note a
+          // file's `cid` is its parent, so the two can't share one lookup.
+          data.data.forEach(item => filesCache.set(String(item.sha ? item.fid : item.cid), item))
         }
       }).catch(() => {})
     }
@@ -27,14 +34,9 @@ window.fetch = async function (...args) {
   return response
 }
 
-function getCurrentCid () {
-  return new URLSearchParams(location.search).get('cid') || '0'
-}
-
-function getFileInfoFromIndex (index) {
-  const cached = window.__115_filesCache.get(getCurrentCid())
-  if (!cached || cached[index] === undefined) return null
-  const item = cached[index]
+function getFileInfo (fileId) {
+  const item = filesCache.get(fileId)
+  if (!item) return null
   if (!item.sha) {
     return { isdir: true, cate_id: item.cid, path: '' }
   }
@@ -43,29 +45,25 @@ function getFileInfoFromIndex (index) {
 
 function getSelectedFiles () {
   const result = []
-  document.querySelectorAll('.file-list-item[data-index]').forEach((item) => {
+  document.querySelectorAll('.file-list-item[data-file-id]').forEach((item) => {
     const checkbox = item.querySelector('.checkbox-area input[type="checkbox"]')
     if (checkbox && checkbox.checked) {
-      const index = parseInt(item.dataset.index)
-      if (!isNaN(index)) {
-        const info = getFileInfoFromIndex(index)
-        if (info) result.push(info)
-      }
+      const info = getFileInfo(item.dataset.fileId)
+      if (info) result.push(info)
     }
   })
   return result
 }
 
 function getHoveredFiles () {
-  if (window.__115_hoveredIndex < 0) return []
-  const info = getFileInfoFromIndex(window.__115_hoveredIndex)
+  const info = hoveredFileId && getFileInfo(hoveredFileId)
   return info ? [info] : []
 }
 
 document.addEventListener('contextmenu', (event) => {
-  const item = event.target.closest('.file-list-item[data-index]')
+  const item = event.target.closest('.file-list-item[data-file-id]')
   if (item) {
-    window.__115_hoveredIndex = parseInt(item.dataset.index)
+    hoveredFileId = item.dataset.fileId
   }
 }, true)
 

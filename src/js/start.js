@@ -21,9 +21,11 @@ if (/(^|\.)(pan|yun)\.baidu\.com$/.test(location.hostname)) {
     }
   }
 
+  // The new /storage/ UI is declared in the manifest instead: its page script
+  // has to hook fetch at document_start, which this injection path is too late
+  // for. The legacy UI stays here because it can only mount once the wangpan
+  // iframe has loaded.
   if (iframe) {
     iframe.addEventListener('load', add115JS)
-  } else if (location.pathname.startsWith('/storage/')) {
-    injectScripts('js/115/pageNew.js', 'js/115/homeNew.js')
   }
 }
