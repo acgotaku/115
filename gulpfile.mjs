@@ -114,7 +114,7 @@ function scripts () {
 }
 
 function styles () {
-  return gulp.src(paths.styles.src)
+  return gulp.src(paths.styles.src, { sourcemaps: config.env.dev })
     .pipe(plumber(config.plumberConfig))
     .pipe(sass({
       precision: 3,
@@ -125,7 +125,7 @@ function styles () {
     ]))
     .pipe(concat('style.css'))
     .pipe(gulpIf(config.env.prod, cleanCSS()))
-    .pipe(gulp.dest(paths.styles.dest), { sourcemaps: config.env.dev })
+    .pipe(gulp.dest(paths.styles.dest, { sourcemaps: config.env.dev }))
 }
 
 function images () {
