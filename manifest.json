@@ -16,13 +16,13 @@
     },
     {
       "js": ["js/start.js"],
-      "matches": ["*://*.115.com/*", "*://pan.baidu.com/disk/*", "*://yun.baidu.com/disk/*", "*://www.alipan.com/drive*", "*://www.aliyundrive.com/drive*", "*://pan.quark.cn/list*"],
+      "matches": ["*://*.115.com/*", "*://pan.baidu.com/disk/*", "*://yun.baidu.com/disk/*", "*://www.alipan.com/drive*", "*://www.aliyundrive.com/drive*", "*://pan.quark.cn/list*", "*://pan.quark.cn/s/*"],
       "run_at": "document_end"
     },
     {
       "css": ["css/style.css"],
       "all_frames": true,
-      "matches": ["*://*.115.com/*", "*://pan.baidu.com/disk/*", "*://yun.baidu.com/disk/*", "*://www.alipan.com/drive*", "*://www.aliyundrive.com/drive*", "*://pan.quark.cn/list*"]
+      "matches": ["*://*.115.com/*", "*://pan.baidu.com/disk/*", "*://yun.baidu.com/disk/*", "*://www.alipan.com/drive*", "*://www.aliyundrive.com/drive*", "*://pan.quark.cn/list*", "*://pan.quark.cn/s/*"]
     }
   ],
   "default_locale": "en",
