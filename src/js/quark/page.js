@@ -2,18 +2,14 @@
 // Reads the selected file list from the React state behind the file list.
 
 import listenPage from '../lib/pageBridge'
+import { getCommittedPath } from '../lib/reactFiber'
 
 const MAX_FIBER_DEPTH = 40
 
-function getFiber (dom) {
-  const key = Object.keys(dom).find(key => key.startsWith('__reactFiber$') || key.startsWith('__reactInternalInstance$'))
-  return key ? dom[key] : null
-}
-
 // Walk up from the list DOM to the FileList component, whose props carry the
 // current page's `list` and the `selectedRowKeys` (fids) of checked rows.
-function findListState (fiber) {
-  for (let depth = 0; fiber && depth < MAX_FIBER_DEPTH; depth++, fiber = fiber.return) {
+function findListState (path) {
+  for (const fiber of path.slice(0, MAX_FIBER_DEPTH)) {
     const props = fiber.memoizedProps
     if (props && Array.isArray(props.list) && Array.isArray(props.selectedRowKeys)) {
       return { list: props.list, selectedKeys: props.selectedRowKeys, rowKey: props.rowKey || 'fid' }
@@ -24,8 +20,8 @@ function findListState (fiber) {
 
 // Share pages keep the share's access token in the dva/redux `share` model;
 // the store is on the <Provider> near the root.
-function findShareToken (fiber) {
-  for (; fiber; fiber = fiber.return) {
+function findShareToken (path) {
+  for (const fiber of path) {
     const store = fiber.memoizedProps && fiber.memoizedProps.store
     if (store && typeof store.getState === 'function') {
       const share = store.getState().share || {}
@@ -37,10 +33,10 @@ function findShareToken (fiber) {
 
 function getSelectedFiles () {
   for (const dom of document.querySelectorAll('.file-list')) {
-    const fiber = getFiber(dom)
-    const state = findListState(fiber)
+    const path = getCommittedPath(dom)
+    const state = findListState(path)
     if (!state) continue
-    const { pwdId, stoken } = /^\/s\//.test(location.pathname) ? findShareToken(fiber) : {}
+    const { pwdId, stoken } = /^\/s\//.test(location.pathname) ? findShareToken(path) : {}
     const selectedKeys = new Set(state.selectedKeys.map(String))
     return state.list
       .filter(item => item && selectedKeys.has(String(item[state.rowKey])))
