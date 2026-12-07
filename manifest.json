@@ -56,5 +56,5 @@
   "permissions": ["cookies", "storage", "notifications", "scripting", "declarativeNetRequestWithHostAccess"],
   "host_permissions": ["*://*.115.com/*", "*://*.baidu.com/*", "*://*.alipan.com/*", "*://*.aliyundrive.com/*", "*://*.quark.cn/*"],
   "name": "__MSG_appName__",
-  "version": "1.2.0"
+  "version": "1.3.0"
 }
