@@ -96,9 +96,10 @@
   padding-right: 112px !important;
 }
 
-// Baidu / Aliyun toolbar: sit inline before the site's own toolbar buttons.
+// Baidu / Aliyun / Quark toolbar: sit inline before the site's own toolbar buttons.
 .export-baidu,
-.export-alipan {
+.export-alipan,
+.export-quark {
   display: inline-block;
   flex-shrink: 0;
   margin-right: 8px;
@@ -136,15 +137,17 @@
   line-height: 28px;
 }
 
-// Baidu's and Aliyun's layouts stack above the default modal z-index.
+// Baidu's, Aliyun's and Quark's layouts stack above the default modal z-index.
 .ext115-baidu .modal,
-.ext115-alipan .modal {
+.ext115-alipan .modal,
+.ext115-quark .modal {
   z-index: 3000;
 }
 
-// Aliyun loads antd, whose body font (14px / 1.5715) and `font-size: inherit`
+// Aliyun and Quark load antd, whose body font (14px / 1.5715) and `font-size: inherit`
 // on form controls enlarge the dialogs; pin them to a compact 12px.
-.ext115-alipan .modal {
+.ext115-alipan .modal,
+.ext115-quark .modal {
   font-size: 12px;
   line-height: normal;
 }

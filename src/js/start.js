@@ -12,6 +12,8 @@ if (/(^|\.)(pan|yun)\.baidu\.com$/.test(location.hostname)) {
   injectScripts('js/baidu/page.js', 'js/baidu/home.js')
 } else if (/(^|\.)(alipan|aliyundrive)\.com$/.test(location.hostname)) {
   injectScripts('js/ali/page.js', 'js/ali/home.js')
+} else if (location.hostname === 'pan.quark.cn') {
+  injectScripts('js/quark/page.js', 'js/quark/home.js')
 } else {
   const iframe = document.querySelector('iframe[rel="wangpan"]')
   const add115JS = () => {
