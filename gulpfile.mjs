@@ -66,7 +66,7 @@ const paths = {
     dest: 'dist/img/'
   },
   copys: {
-    src: ['_locales/**/*', 'background.js', 'manifest.json'],
+    src: ['_locales/**/*', 'background.js', 'manifest.json', 'rules/**/*'],
     dest: 'dist/'
   },
   vendor: {

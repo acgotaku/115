@@ -16,13 +16,13 @@
     },
     {
       "js": ["js/start.js"],
-      "matches": ["*://*.115.com/*", "*://pan.baidu.com/disk/*", "*://yun.baidu.com/disk/*", "*://www.alipan.com/drive*", "*://www.aliyundrive.com/drive*"],
+      "matches": ["*://*.115.com/*", "*://pan.baidu.com/disk/*", "*://yun.baidu.com/disk/*", "*://www.alipan.com/drive*", "*://www.aliyundrive.com/drive*", "*://pan.quark.cn/list*", "*://pan.quark.cn/s/*"],
       "run_at": "document_end"
     },
     {
       "css": ["css/style.css"],
       "all_frames": true,
-      "matches": ["*://*.115.com/*", "*://pan.baidu.com/disk/*", "*://yun.baidu.com/disk/*", "*://www.alipan.com/drive*", "*://www.aliyundrive.com/drive*"]
+      "matches": ["*://*.115.com/*", "*://pan.baidu.com/disk/*", "*://yun.baidu.com/disk/*", "*://www.alipan.com/drive*", "*://www.aliyundrive.com/drive*", "*://pan.quark.cn/list*", "*://pan.quark.cn/s/*"]
     }
   ],
   "default_locale": "en",
@@ -41,10 +41,20 @@
   }, {
     "resources": ["js/ali/page.js"],
     "matches": ["*://www.alipan.com/*", "*://www.aliyundrive.com/*"]
+  }, {
+    "resources": ["js/quark/page.js"],
+    "matches": ["*://pan.quark.cn/*"]
   }],
+  "declarative_net_request": {
+    "rule_resources": [{
+      "id": "quark",
+      "enabled": true,
+      "path": "rules/quark.json"
+    }]
+  },
   "manifest_version": 3,
-  "permissions": ["cookies", "storage", "notifications", "scripting"],
-  "host_permissions": ["*://*.115.com/*", "*://*.baidu.com/*", "*://*.alipan.com/*", "*://*.aliyundrive.com/*"],
+  "permissions": ["cookies", "storage", "notifications", "scripting", "declarativeNetRequestWithHostAccess"],
+  "host_permissions": ["*://*.115.com/*", "*://*.baidu.com/*", "*://*.alipan.com/*", "*://*.aliyundrive.com/*", "*://*.quark.cn/*"],
   "name": "__MSG_appName__",
   "version": "1.2.0"
 }

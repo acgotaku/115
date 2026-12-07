@@ -2,6 +2,7 @@
 // Reads the selected file list from the React state behind the file list.
 
 import listenPage from '../lib/pageBridge'
+import { getCommittedPath } from '../lib/reactFiber'
 
 // File list containers; CSS-module class names carry a hash suffix, e.g. node-list-table-view--rX4DA
 const listSelectors = [
@@ -10,11 +11,6 @@ const listSelectors = [
   '[class*="node-list--"]'
 ]
 const MAX_FIBER_DEPTH = 40
-
-function getFiber (dom) {
-  const key = Object.keys(dom).find(key => key.startsWith('__reactFiber$') || key.startsWith('__reactInternalInstance$'))
-  return key ? dom[key] : null
-}
 
 function toKeyList (keys) {
   if (!keys) return []
@@ -28,8 +24,7 @@ function toKeyList (keys) {
 function findListState () {
   for (const selector of listSelectors) {
     for (const dom of document.querySelectorAll(selector)) {
-      let fiber = getFiber(dom)
-      for (let depth = 0; fiber && depth < MAX_FIBER_DEPTH; depth++, fiber = fiber.return) {
+      for (const fiber of getCommittedPath(dom).slice(0, MAX_FIBER_DEPTH)) {
         const props = fiber.memoizedProps
         if (!props || typeof props !== 'object') continue
         const store = props.localStore
