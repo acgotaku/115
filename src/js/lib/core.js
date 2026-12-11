@@ -216,6 +216,12 @@ class Core {
     })
   }
 
+  getMaxConnection (link) {
+    // 115 的下载链接会带上服务端允许的同时连接数(uc)，超过这个数发起连接会返回 403。
+    const uc = new URL(link).searchParams.get('uc')
+    return uc ? Number(uc) : 10
+  }
+
   aria2TXTMode (fileDownloadInfo) {
     const aria2CmdTxt = []
     const aria2Txt = []
@@ -225,8 +231,9 @@ class Core {
     fileDownloadInfo.forEach((file) => {
       this.cookies = file.cookies
       this.referer = file.referer || ''
-      let aria2CmdLine = `aria2c -c -s10 -k1M -x10 --enable-rpc=false --max-tries=5 --retry-wait=2 -o ${JSON.stringify(file.name)} ${this.getHeader('aria2Cmd')} ${JSON.stringify(file.link)}`
-      let aria2Line = [file.link, this.getHeader('aria2c'), ` out=${file.name}`].join('\n')
+      const connection = this.getMaxConnection(file.link)
+      let aria2CmdLine = `aria2c -c -s${connection} -k1M -x${connection} --enable-rpc=false -o ${JSON.stringify(file.name)} ${this.getHeader('aria2Cmd')} ${JSON.stringify(file.link)}`
+      let aria2Line = [file.link, this.getHeader('aria2c'), ` out=${file.name}`, ` split=${connection}`, ` max-connection-per-server=${connection}`].join('\n')
       const sha1Check = this.getConfigData('sha1Check')
       if (sha1Check && file.sha1) {
         aria2CmdLine += ` --checksum=sha-1=${file.sha1}`
