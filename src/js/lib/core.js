@@ -225,7 +225,7 @@ class Core {
     fileDownloadInfo.forEach((file) => {
       this.cookies = file.cookies
       this.referer = file.referer || ''
-      let aria2CmdLine = `aria2c -c -s10 -k1M -x16 --enable-rpc=false -o ${JSON.stringify(file.name)} ${this.getHeader('aria2Cmd')} ${JSON.stringify(file.link)}`
+      let aria2CmdLine = `aria2c -c -s10 -k1M -x10 --enable-rpc=false --max-tries=5 --retry-wait=2 -o ${JSON.stringify(file.name)} ${this.getHeader('aria2Cmd')} ${JSON.stringify(file.link)}`
       let aria2Line = [file.link, this.getHeader('aria2c'), ` out=${file.name}`].join('\n')
       const sha1Check = this.getConfigData('sha1Check')
       if (sha1Check && file.sha1) {
