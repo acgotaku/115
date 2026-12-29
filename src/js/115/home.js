@@ -125,40 +125,6 @@ class Home extends Downloader {
   }
 
   getFile (pickcode) {
-    const vip = Core.getConfigData('vip')
-    if (vip) {
-      return this.getFileFromProAPI(pickcode)
-    } else {
-      return this.getFileFromWebAPI(pickcode)
-    }
-  }
-
-  getFileFromWebAPI (pickcode) {
-    const options = {
-      credentials: 'include',
-      method: 'GET'
-    }
-    return new Promise((resolve) => {
-      Core.sendToBackground('fetch', {
-        url: `${location.protocol}//webapi.115.com/files/download?pickcode=${pickcode}`,
-        options
-      }, (data) => {
-        if (data.file_url) {
-          const pathMatch = data.file_url.match(/.*115.com(\/.*\/)/)
-          const path = pathMatch ? pathMatch[1] : '/'
-          Core.requestCookies([{ path }]).then((cookies) => {
-            data.cookies = cookies
-            resolve(data)
-          })
-        } else {
-          Core.showToast('无法获取下载地址!', 'err')
-          resolve(pickcode)
-        }
-      })
-    })
-  }
-
-  getFileFromProAPI (pickcode) {
     const now = Date.now()
     const timestamp = Math.floor(now / 1000)
     const { data, key } = Secret.encode(JSON.stringify({

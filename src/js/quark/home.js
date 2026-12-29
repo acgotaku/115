@@ -49,7 +49,7 @@ class QuarkHome extends SiteHome {
         referer: 'https://pan.quark.cn/'
       },
       rootClass: 'ext115-quark',
-      hiddenSettingRows: ['sha1Check', 'vip'],
+      hiddenSettingRows: ['sha1Check'],
       toolbarSelectors,
       toolbarClass: 'export-quark',
       topLayerMenu: true

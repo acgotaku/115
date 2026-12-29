@@ -53,7 +53,7 @@ class AlipanHome extends SiteHome {
       },
       rootClass: 'ext115-alipan',
       // Referer is fixed by the link signature, see REFERER
-      hiddenSettingRows: ['vip', 'referer'],
+      hiddenSettingRows: ['referer'],
       toolbarSelectors,
       toolbarClass: 'export-alipan',
       topLayerMenu: true

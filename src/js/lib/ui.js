@@ -157,7 +157,7 @@ class UI {
     textMenu.querySelector('#copyDownloadLinkTxt').dataset.link = ''
   }
 
-  // hiddenRows: setting keys whose rows don't apply to the current site, e.g. ['vip']
+  // hiddenRows: setting keys whose rows don't apply to the current site, e.g. ['sha1Check']
   addSettingUI (hiddenRows = []) {
     const setting = `
       <div id="settingMenu" class="modal setting-menu">
@@ -193,14 +193,6 @@ class UI {
               </div>
               <div class="setting-menu-value">
                 <input type="checkbox" class="setting-menu-checkbox sha1Check-s">
-              </div>
-            </div><!-- /.setting-menu-row -->
-            <div class="setting-menu-row vip-row-s">
-              <div class="setting-menu-name">
-                <label class="setting-menu-label">115会员</label>
-              </div>
-              <div class="setting-menu-value">
-                <input type="checkbox" class="setting-menu-checkbox vip-s">
               </div>
             </div><!-- /.setting-menu-row -->
             <div class="setting-menu-row">
@@ -332,7 +324,7 @@ class UI {
   }
 
   updateSetting (configData) {
-    const { rpcList, configSync, sha1Check, vip, small, interval, downloadPath, userAgent, browserUserAgent, referer, headers } = configData
+    const { rpcList, configSync, sha1Check, small, interval, downloadPath, userAgent, browserUserAgent, referer, headers } = configData
     // reset dom
     document.querySelectorAll('.rpc-s').forEach((rpc, index) => {
       if (index !== 0) {
@@ -359,7 +351,6 @@ class UI {
     })
     document.querySelector('.configSync-s').checked = configSync
     document.querySelector('.sha1Check-s').checked = sha1Check
-    document.querySelector('.vip-s').checked = vip
     document.querySelector('.small-s').checked = small
     document.querySelector('.interval-s').value = interval
     document.querySelector('.downloadPath-s').value = downloadPath
@@ -385,7 +376,6 @@ class UI {
     }).filter(el => el)
     const configSync = document.querySelector('.configSync-s').checked
     const sha1Check = document.querySelector('.sha1Check-s').checked
-    const vip = document.querySelector('.vip-s').checked
     const small = document.querySelector('.small-s').checked
     const interval = document.querySelector('.interval-s').value
     const downloadPath = document.querySelector('.downloadPath-s').value
@@ -398,7 +388,6 @@ class UI {
       rpcList,
       configSync,
       sha1Check,
-      vip,
       small,
       interval,
       downloadPath,

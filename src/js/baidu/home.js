@@ -47,7 +47,7 @@ class BaiduHome extends SiteHome {
         referer: 'https://pan.baidu.com/'
       },
       rootClass: 'ext115-baidu',
-      hiddenSettingRows: ['sha1Check', 'vip'],
+      hiddenSettingRows: ['sha1Check'],
       toolbarSelectors,
       toolbarClass: 'export-baidu'
     })

@@ -10,7 +10,6 @@ class Store extends EventEmitter {
       rpcList: this.defaultRPC,
       configSync: false,
       sha1Check: false,
-      vip: true,
       small: false,
       interval: 300,
       downloadPath: '',
